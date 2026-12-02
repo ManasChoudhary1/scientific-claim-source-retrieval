@@ -1,0 +1,14 @@
+{
+  "id": "choudharymanas/checkthat-2025-4b-ft-crossencoders",
+  "title": "CheckThat 2025 4b FT CrossEncoders",
+  "code_file": "script.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": ["choudharymanas/checkthat2025-4b-data", "choudharymanas/checkthat2025-4b-pools"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

@@ -1,0 +1,14 @@
+{
+  "id": "choudharymanas/checkthat-2025-4b-sota-emb8b-inf7b",
+  "title": "CheckThat 2025 4b SOTA Emb8B Inf7B",
+  "code_file": "script.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": ["choudharymanas/checkthat2025-4b-data"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

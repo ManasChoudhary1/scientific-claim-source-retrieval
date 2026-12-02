@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+cache/
+experiments/
+models/
+*.pt
+*.bin
+*.safetensors
+.DS_Store
+*kaggle*.json
+

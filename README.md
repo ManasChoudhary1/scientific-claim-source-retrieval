@@ -3,8 +3,9 @@
 ### Upfront GenAI Usage Disclosure
 
 AI was used only to assist with code debugging, particularly in structuring and modularizing the code, scheduling tasks, and cross-checking our work.
+All experiments, ideation, pipeline design, architectural decisions at every stage, and resource allocation were independently carried out by our team.
 
-All experiments, ideation, pipeline design, architectural decisions at every stage, and resource allocation were independently carried out by our team.A multi-stage hybrid retrieval, domain-adapted neural reranking, and GroupKFold stacking system for **CLEF CheckThat! 2025 Subtask 4b (Scientific Claim Source Retrieval)** — built strictly with open-source local & Kaggle models (zero external LLM APIs) and zero test-set leakage.
+A multi-stage hybrid retrieval, domain-adapted neural reranking, and GroupKFold stacking system for **CLEF CheckThat! 2025 Subtask 4b (Scientific Claim Source Retrieval)** — built strictly with open-source local & Kaggle models (zero external LLM APIs) and zero test-set leakage.
 
 | Split | Model | MRR@1 | MRR@5 (Official) | R@5 |
 |-------|-------|------:|-----------------:|----:|

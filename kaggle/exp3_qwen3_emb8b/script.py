@@ -1,7 +1,7 @@
-"""Kaggle T4x2 Kernel 3: SOTA 7B/8B Dense Retrievers (Qwen3-Embedding-8B + infly/inf-retriever-v1).
+"""Kaggle T4x2 Kernel: Qwen/Qwen3-Embedding-8B Zero-Shot Dense Retriever.
 
-Both models run in FP16 across dual T4 GPUs (2x16GB VRAM) via device_map='auto'
-with max_memory={0: '14GiB', 1: '14GiB'} and batch_doc=8 to prevent OOM.
+Runs Qwen/Qwen3-Embedding-8B in FP16 across dual T4 GPUs (2x16GB VRAM) via device_map='auto'
+with batch_doc=4 to prevent OOM.
 Generates top-200 .npz caches for dev & test + metrics.json.
 """
 import subprocess
@@ -232,16 +232,6 @@ def main():
         batch_doc=4,
         batch_q=16,
         eos_append=False,
-    )
-    summary["dense_inf_7b_zs"] = run_model(
-        "dense_inf_7b_zs",
-        "infly/inf-retriever-v1",
-        col, uids, doc_texts,
-        splits=["dev", "test"],
-        instruct=instruct,
-        batch_doc=4,
-        batch_q=16,
-        eos_append=True,
     )
 
     (OUT_DIR / "metrics.json").write_text(json.dumps(summary, indent=2))

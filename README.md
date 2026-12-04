@@ -67,7 +67,7 @@ We built a **retrieve → fuse → rerank → meta-stack** architecture designed
 
 ### Key Methodological Details
 - **Rich Document Serialization & Lexical Retrieval (`src/utils.py`, `src/lexical.py`):** Each paper is serialized in `rich` format (`Title`, `Authors`, `Journal`, `Year`, `Abstract`). `lex_bm25_raw` runs lowercase whitespace `bm25s` (Robertson variant, `k1=1.5, b=0.75`). Biomedical tokenization preserves hyphenated/alphanumeric terms (`covid-19`, `sars-cov-2`, `il-6`), and `lex_bm25f_meta` combines Lucene BM25 field scores as `1.6 * title + 1.0 * abstract + 0.35 * metadata + 0.6 * title_abstract`. `lex_tfidf_wc` computes `0.65 * Word(1-2g) + 0.35 * Char_WB(3-5g)` sublinear TF-IDF cosine similarity.
-- **SOTA Open Dense Bi-Encoders + Leakage-Free Fine-Tuning (`src/dense.py`, `src/train_biencoder.py`):**
+- **Open-Source Dense Bi-Encoders + Leakage-Free Fine-Tuning (`src/dense.py`, `src/train_biencoder.py`):**
   - Off-the-shelf instruction-aware bi-encoders (`Qwen/Qwen3-Embedding-8B` and `Qwen3-Embedding-4B` on Kaggle T4x2 FP16; `Qwen3-Embedding-0.6B` and `BAAI/bge-m3` locally) are paired with a locally fine-tuned `BAAI/bge-large-en-v1.5` (`dense_bge_large_ft`, BF16 LoRA `r=32`).
   - Hard negatives for contrastive training (`MultipleNegativesRankingLoss`) are mined from `dense_qwen3_06b_zs` and `lex_hybrid` **strictly restricted to the 6,946 training papers** (`train_doc_set`), completely excluding the 772 dev papers.
 - **Stage-1 Multi-Family Convex Fusion (`src/fusion.py`):** Optimizing per-query min-max convex weights on dev fuses sparse precision (`lex_bm25f_meta`, `lex_tfidf_wc`) with complementary dense representations (`dense_qwen3_8b_zs`, `dense_qwen3_4b_zs`, `dense_qwen3_06b_zs`, `dense_bge_m3_zs`, `dense_bge_large_ft`), reaching `R@60=0.9507` (`1,331/1,400`) and `R@100=0.9621` on dev in `pool_stage1_v2`.
@@ -168,15 +168,15 @@ python -m src.pipeline --mode reproduce_from_cache --eval_test
 ```
 
 ### Full End-to-End Reproduction (Local 8 GB+ CUDA GPU + Kaggle T4x2)
-Two Stage-1 dense models (`Qwen/Qwen3-Embedding-4B` and `Qwen/Qwen3-Embedding-8B`) exceed 8 GB VRAM and were extracted on **Kaggle T4x2** notebooks (`kaggle/exp1_qwen3_emb4b` and `kaggle/exp3_sota_emb8b_inf7b`). To reproduce the complete 10-model system from raw data:
+Two Stage-1 dense models (`Qwen/Qwen3-Embedding-4B` and `Qwen/Qwen3-Embedding-8B`) exceed 8 GB VRAM and were extracted on **Kaggle T4x2** notebooks (`kaggle/exp1_qwen3_emb4b` and `kaggle/exp3_qwen3_emb8b`). To reproduce the complete 10-model system from raw data:
 
 1. **Extract Kaggle 4B/8B embeddings into `experiments/cache/`** (requires Kaggle API credentials in `~/.kaggle/kaggle.json` and the `data/` files uploaded as private dataset `checkthat2025-4b-data`):
    ```bash
    # Push and download outputs once each Kaggle kernel completes:
    kaggle kernels push -p kaggle/exp1_qwen3_emb4b
-   kaggle kernels push -p kaggle/exp3_sota_emb8b_inf7b
+   kaggle kernels push -p kaggle/exp3_qwen3_emb8b
    kaggle kernels output choudharymanas/checkthat-2025-4b-qwen3-embedding-4b -p experiments/cache
-   kaggle kernels output choudharymanas/checkthat-2025-4b-sota-emb8b-inf7b -p experiments/cache
+   kaggle kernels output choudharymanas/checkthat-2025-4b-qwen3-embedding-8b -p experiments/cache
    ```
    *(If `dense_qwen3_4b_zs` and `dense_qwen3_8b_zs` caches are not present, `full_local` still runs end-to-end using the local retrievers and rerankers, producing lower scores.)*
 

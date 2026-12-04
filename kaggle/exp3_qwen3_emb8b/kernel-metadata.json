@@ -1,6 +1,6 @@
 {
-  "id": "choudharymanas/checkthat-2025-4b-sota-emb8b-inf7b",
-  "title": "CheckThat 2025 4b SOTA Emb8B Inf7B",
+  "id": "choudharymanas/checkthat-2025-4b-qwen3-embedding-8b",
+  "title": "CheckThat 2025 4b Qwen3 Embedding 8B",
   "code_file": "script.py",
   "language": "python",
   "kernel_type": "script",

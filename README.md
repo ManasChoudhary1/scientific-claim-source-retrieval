@@ -5,8 +5,6 @@
 AI was used only to assist with code debugging, particularly in structuring and modularizing the code, scheduling tasks, and cross-checking our work.
 All experiments, ideation, pipeline design, architectural decisions at every stage, and resource allocation were independently carried out by our team.
 
-All experiments, ideation, pipeline design, architectural decisions at every stage, and resource allocation were independently carried out by our team.
-
 A multi-stage hybrid retrieval, domain-adapted neural reranking, and GroupKFold stacking system for **CLEF CheckThat! 2025 Subtask 4b (Scientific Claim Source Retrieval)** — built strictly with open-source local and Kaggle models (no external LLM APIs) and strict zero test-set leakage.
 
 | Split | Model | MRR@1 | MRR@5 (Official) | R@5 |
@@ -74,7 +72,7 @@ We built a **retrieve → fuse → rerank → meta-stack** architecture designed
 - **BF16 LoRA Listwise InfoNCE Cross-Encoders (`src/train_reranker.py`):**
   - Both `BAAI/bge-reranker-v2-m3` (`G=6` candidates/query, `r=32`, evaluated over `pool_stage1@60`) and `microsoft/deberta-v3-large` (`G=4` candidates/query, `r=32`, evaluated over `pool_stage1_v2@50`) are fine-tuned for 1 epoch on train-only hard negatives mined from `dense_qwen3_4b_zs`, `dense_qwen3_06b_zs`, and `lex_hybrid`.
   - Listwise InfoNCE directly optimizes the softmax log-likelihood of the positive paper over hard negatives. Note that `rerank_bge_m3_zs_v0` (`0.6125` test) and `rerank_bge_m3_ft` (`0.6830` test) reranked different candidate pools (`pool_local_v0@50` vs. `pool_stage1@60`), so their raw difference reflects both the stronger pool (`0.6141 -> 0.6812` test) and fine-tuning. In a controlled comparison on the final pool `pool_stage1_v2@50`, `rerank_deberta_large_ft` provides a direct gain from `0.7621 -> 0.8048` on dev and `0.6869 -> 0.7275` on test.
-- **5-Fold GroupKFold Stacking (`src/stacking.py`):** Grouped by `cord_uid` so no paper's tweets cross fold boundaries, 5 meta-rankers are compared strictly out-of-fold over 47 engineered features (`z-score`, `min-max`, `margin from query max`, and `1/(rank+1)` for all 10 diverse models, plus `title_jacc`, `title_rec`, `abs_rec`, `num_rec`, `journal_hit`, `author_hit`, `year_hit`). Unscaled L2 Logistic Meta-Ranker (`logreg_meta`) achieved the highest OOF `MRR@5` (**0.8245**) and was selected automatically.
+- **5-Fold GroupKFold Stacking (`src/stacking.py`):** Grouped by `cord_uid` so no paper's tweets cross fold boundaries, 5 meta-rankers are compared out-of-fold over the fixed `pool_stage1_v2@60` candidate pool using 47 engineered features (`z-score`, `min-max`, `margin from query max`, and `1/(rank+1)` for all 10 diverse models, plus `title_jacc`, `title_rec`, `abs_rec`, `num_rec`, `journal_hit`, `author_hit`, `year_hit`). Unscaled L2 Logistic Meta-Ranker (`logreg_meta`) achieved the highest OOF `MRR@5` (**0.8245**) and was selected automatically.
 
 ---
 

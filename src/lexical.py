@@ -105,7 +105,7 @@ def compute_lexical_matrices(
     full_ta = [f"{t} {a}" for t, a in zip(titles, abstracts)]
     full_rich = [f"{t} {t} {a} {m}" for t, a, m in zip(titles, abstracts, metas)]
 
-    # 1. Raw whitespace BM25 (exact starter baseline)
+    # 1. Raw whitespace BM25 (bm25s Robertson variant, k1=1.5, b=0.75)
     q_ws = [q.lower().split() for q in queries_list]
     c_ws = [d.lower().split() for d in full_ta]
     m_bm25_raw = bm25s_full_scores(c_ws, q_ws, k1=1.5, b=0.75, method="robertson")
@@ -197,14 +197,14 @@ def main():
                     config={"top_k_cached": args.top_k},
                     split="dev",
                 )
-                if name == "lex_hybrid":
-                    save_predictions(qdf["post_id"].tolist(), rankings, PRED_DIR / "dev_lex_hybrid.tsv")
+                save_predictions(qdf["post_id"].tolist(), rankings, PRED_DIR / f"dev_{name}.tsv")
             elif split == "train":
                 metrics = evaluate_rankings(qdf["cord_uid"].tolist(), rankings)
                 print(
                     f"  {name:18s} (train) | MRR@5={metrics['MRR@5']:.4f} R@50={metrics['R@50']:.4f} R@100={metrics['R@100']:.4f}"
                 )
             else:
+                save_predictions(qdf["post_id"].tolist(), rankings, PRED_DIR / f"test_{name}.tsv")
                 print(f"  {name:18s} (test) cached top-{args.top_k} successfully.")
 
 

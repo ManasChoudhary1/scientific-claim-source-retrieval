@@ -55,15 +55,32 @@ def main() -> None:
             "--epochs", "1", "--lr", "2e-4", "--max_doc_len", "320", "--max_q_len", "96",
         ])
 
-        # Stage 4: Stage-1 Hybrid Fusion Pool
-        stage1_models = ["lex_bm25f_meta", "lex_tfidf_wc", "dense_qwen3_06b_zs", "dense_bge_m3_zs", "dense_bge_large_ft"]
-        for extra in ["dense_qwen3_4b_zs", "dense_qwen3_8b_zs"]:
-            if (EXP_DIR / "cache" / f"{extra}__dev.npz").exists():
-                stage1_models.append(extra)
+        # Stage 4: Stage-1 Hybrid Fusion Pools
+        local_models = ["lex_bm25f_meta", "lex_tfidf_wc", "dense_qwen3_06b_zs", "dense_bge_m3_zs"]
+        run_step([
+            py, "-m", "src.fusion",
+            "--exp_id", "pool_local_v0",
+            "--models", *local_models,
+            "--norm", "minmax", "--optimize", "--splits", "dev", "test", "--top_k", "100", "--stage", "fusion_stage1",
+        ])
+
+        stage1_models = [*local_models, "dense_bge_large_ft"]
+        if (EXP_DIR / "cache" / "dense_qwen3_4b_zs__dev.npz").exists():
+            stage1_models.append("dense_qwen3_4b_zs")
+        run_step([
+            py, "-m", "src.fusion",
+            "--exp_id", "pool_stage1",
+            "--models", *stage1_models,
+            "--norm", "minmax", "--optimize", "--splits", "dev", "test", "--top_k", "100", "--stage", "fusion_stage1",
+        ])
+
+        stage1_v2_models = list(stage1_models)
+        if (EXP_DIR / "cache" / "dense_qwen3_8b_zs__dev.npz").exists():
+            stage1_v2_models.append("dense_qwen3_8b_zs")
         run_step([
             py, "-m", "src.fusion",
             "--exp_id", "pool_stage1_v2",
-            "--models", *stage1_models,
+            "--models", *stage1_v2_models,
             "--norm", "minmax", "--optimize", "--splits", "dev", "test", "--top_k", "100", "--stage", "fusion_stage1",
         ])
 
@@ -73,7 +90,7 @@ def main() -> None:
             "--exp_id", "rerank_bge_m3_zs_v0",
             "--model", "BAAI/bge-reranker-v2-m3",
             "--arch", "cross_encoder",
-            "--pool", "pool_stage1_v2", "--top_k", "50", "--splits", "dev", "test", "--batch_size", "32",
+            "--pool", "pool_local_v0", "--top_k", "50", "--splits", "dev", "test", "--batch_size", "32",
         ])
         miners = ["dense_qwen3_06b_zs", "lex_hybrid"]
         if (EXP_DIR / "cache" / "dense_qwen3_4b_zs__train.npz").exists():
@@ -85,7 +102,7 @@ def main() -> None:
             "--model", "BAAI/bge-reranker-v2-m3",
             "--use_lora", "--lora_r", "32",
             "--miners", *miners,
-            "--eval_pool", "pool_stage1_v2", "--eval_top_k", "60", "--val_top_k", "35",
+            "--eval_pool", "pool_stage1", "--eval_top_k", "60", "--val_top_k", "35",
             "--group_size", "6", "--batch_size", "2", "--grad_accum", "8",
             "--epochs", "1", "--lr", "1.5e-4", "--max_length", "320", "--eval_max_length", "512", "--eval_batch_size", "16",
         ])
@@ -112,9 +129,6 @@ def main() -> None:
         "rerank_bge_m3_zs_v0",
         "rerank_bge_m3_ft",
         "rerank_deberta_large_ft",
-        "rerank_qwen3_8b_zs",
-        "rerank_qwen3_4b_ft_lora",
-        "rerank_qwen3_06b_zs_v2",
     ]
     avail_models = [
         m for m in candidate_models
